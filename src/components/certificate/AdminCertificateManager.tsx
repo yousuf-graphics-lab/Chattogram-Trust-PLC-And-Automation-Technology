@@ -2,10 +2,11 @@
    Admin Certificate Management — Certificate Tab for Admin Dashboard
    ============================================================ */
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   Plus, Search, Trash2, Edit3, ShieldAlert, RefreshCw,
   FileText, ShieldCheck, AlertCircle, Clock, Loader2, Download,
+  Image, Upload,
 } from 'lucide-react';
 import {
   createCertificate,
@@ -17,6 +18,8 @@ import {
   searchCertificates,
   getCertificateById,
   getCertificateFileUrl,
+  getCertificateImageUrl,
+  uploadCertificateImage,
 } from '@/lib/certificates';
 import type { Certificate, CertificateStatus } from '@/types';
 
@@ -98,6 +101,11 @@ export function AdminCertificateManager() {
     status: 'valid' as CertificateStatus,
   });
 
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageLoading, setImageLoading] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
   const resetForm = () => {
     setFormData({
       student_name: '',
@@ -110,6 +118,8 @@ export function AdminCertificateManager() {
       trainer_name: '',
       status: 'valid',
     });
+    setImageFile(null);
+    setImagePreview(null);
   };
 
   const handleSave = async (e: FormEvent) => {
@@ -140,6 +150,7 @@ export function AdminCertificateManager() {
           grade: formData.grade || undefined,
           trainer_name: formData.trainer_name || undefined,
           status: formData.status,
+          certificate_image: imageFile ?? undefined,
         });
         setToast({ msg: 'Certificate issued and published for verification.', type: 'success' });
       }
@@ -205,6 +216,16 @@ export function AdminCertificateManager() {
       grade: cert.grade || '',
       status: cert.status,
     });
+    setImageFile(null);
+    setImagePreview(null);
+    if (cert.certificate_image_path) {
+      try {
+        const url = await getCertificateImageUrl(cert.certificate_image_path);
+        setImagePreview(url);
+      } catch {
+        setImagePreview(cert.certificate_image_path);
+      }
+    }
     setEditingId(id);
     setShowForm(true);
   };
@@ -433,6 +454,69 @@ return (
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs font-bold text-ink">CTPLC-{formData.course_code}-{new Date().getFullYear()}-0001</span>
                 <p className="text-xs text-muted">Auto-generated on save. Format: CTPLC-[COURSE]-[YEAR]-[SERIAL]</p>
+              </div>
+            </div>
+
+            <div className="rounded-md border border-line bg-surface2/50 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Image size={14} className="text-glow" />
+                <span className="text-sm font-bold text-ink">Certificate Photo/Image (Optional)</span>
+              </div>
+              <div className="flex flex-col gap-3">
+                <div
+                  className="border-2 border-dashed border-line rounded-lg p-6 text-center hover:border-glow/50 transition-colors cursor-pointer"
+                  onClick={() => imageInputRef.current?.click()}
+                >
+                  <Upload size={24} className="mx-auto mb-2 text-muted" />
+                  <p className="text-xs font-bold text-muted mb-1">Click to upload or drag image</p>
+                  <p className="text-xs text-muted">JPG, PNG • Max 5MB</p>
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept=".jpg,.jpeg,.png"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      if (!file.type.startsWith('image/')) {
+                        setToast({ msg: 'Please upload a valid image file (JPG, PNG).', type: 'error' });
+                        return;
+                      }
+                      if (file.size > 5 * 1024 * 1024) {
+                        setToast({ msg: 'Image must be under 5MB.', type: 'error' });
+                        return;
+                      }
+                      setImageFile(file);
+                      setImagePreview(URL.createObjectURL(file));
+                    }}
+                  />
+                </div>
+                {imagePreview && (
+                  <div className="relative group">
+                    <img
+                      src={imagePreview}
+                      alt="Certificate image preview"
+                      className="w-full h-48 object-cover rounded-lg border border-line"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImageFile(null);
+                        setImagePreview(null);
+                      }}
+                      className="absolute -right-2 -top-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                      aria-label="Remove image"
+                    >
+                      <span className="sr-only">Remove</span>
+                      <Upload size={12} className="rotate-180" />
+                    </button>
+                    {imageLoading && (
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-lg">
+                        <Loader2 size={20} className="animate-spin text-white" />
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
