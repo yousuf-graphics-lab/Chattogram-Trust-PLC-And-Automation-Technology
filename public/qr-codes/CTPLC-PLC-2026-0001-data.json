@@ -1,0 +1,15 @@
+{
+  "certificate_id": "CTPLC-PLC-2026-0001",
+  "student_name": "Roni Munshi",
+  "course_name": "PLC & Automation",
+  "course_code": "PLC",
+  "course_category": "Industrial Automation",
+  "course_duration": "3 Months",
+  "issue_date": "2026-11-03",
+  "status": "valid",
+  "institution_name": "Chattogram Trust PLC & Automation Technology",
+  "certificate_file_path": "certificates/roni-munshi-certificate.pdf",
+  "verification_url": "https://chattogramtrustplc.com/verify/CTPLC-PLC-2026-0001",
+  "qr_code_path": "/qr-codes/CTPLC-PLC-2026-0001.png",
+  "created_by": "admin"
+}
