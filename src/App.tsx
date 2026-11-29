@@ -19,6 +19,8 @@ const Checkout = lazy(() => import('./pages/Checkout'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const CertificateVerification = lazy(() => import('./pages/CertificateVerification'));
+const VerifyCertificate = lazy(() => import('./pages/VerifyCertificate'));
 
 function PageLoader() {
   return (
@@ -60,6 +62,8 @@ export default function App() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/notices" element={<Notices />} />
+          <Route path="/certificate-verification" element={<CertificateVerification />} />
+          <Route path="/verify/:certificateId" element={<VerifyCertificate />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="*" element={<NotFound />} />
         </Route>

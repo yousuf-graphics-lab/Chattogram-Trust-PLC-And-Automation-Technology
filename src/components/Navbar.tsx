@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { to: '/services', label: 'Services' },
   { to: '/products', label: 'Products' },
   { to: '/gallery', label: 'Gallery' },
+  { to: '/certificate-verification', label: 'Certificate' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
   { to: '/admin', label: 'Admin' },
