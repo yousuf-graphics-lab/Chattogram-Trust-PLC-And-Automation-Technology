@@ -205,6 +205,8 @@ export interface Certificate {
   institution_name: string;
   certificate_file_path?: string;
   certificate_file_type?: string;
+  certificate_image_path?: string;
+  certificate_image_type?: string;
   qr_code_path?: string;
   verification_url: string;
   status: CertificateStatus;
@@ -231,6 +233,7 @@ export interface CertificateCreateInput {
   grade?: string;
   trainer_name?: string;
   certificate_file?: File;
+  certificate_image?: File;
   status?: CertificateStatus;
 }
 

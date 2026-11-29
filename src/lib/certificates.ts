@@ -143,6 +143,8 @@ export async function createCertificate(
 
   let filePath: string | undefined;
   let fileType: string | undefined;
+  let imagePath: string | undefined;
+  let imageType: string | undefined;
 
   if (input.certificate_file) {
     const ext = input.certificate_file.name.split('.').pop()?.toLowerCase() || 'bin';
@@ -153,6 +155,21 @@ export async function createCertificate(
     const { error: uploadError } = await sb.storage
       .from('certificates')
       .upload(filePath, input.certificate_file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
+    if (uploadError) throw uploadError;
+  }
+
+  if (input.certificate_image) {
+    const ext = input.certificate_image.name.split('.').pop()?.toLowerCase() || 'png';
+    const fileName = `${certificateId}-image.${ext}`;
+    imagePath = `certificates/${certificateId}/${fileName}`;
+    imageType = input.certificate_image.type;
+
+    const { error: uploadError } = await sb.storage
+      .from('certificates')
+      .upload(imagePath, input.certificate_image, {
         cacheControl: '3600',
         upsert: false,
       });
@@ -182,6 +199,8 @@ export async function createCertificate(
       institution_name: 'Chattogram Trust PLC & Automation Technology',
       certificate_file_path: filePath ?? null,
       certificate_file_type: fileType ?? null,
+      certificate_image_path: imagePath ?? null,
+      certificate_image_type: imageType ?? null,
       verification_url: url,
       status,
       created_by: 'admin',
@@ -236,6 +255,38 @@ export async function uploadCertificateFile(
     .update({
       certificate_file_path: filePath,
       certificate_file_type: file.type,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw error;
+  return { path: filePath, type: file.type };
+}
+
+export async function uploadCertificateImage(
+  id: string,
+  file: File
+): Promise<{ path: string; type: string }> {
+  const sb = getSupabase();
+  if (!sb) throw new Error('Supabase is not configured.');
+  const cert = await getCertificateById(id);
+  if (!cert) throw new Error('Certificate not found.');
+
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'png';
+  const fileName = `${cert.certificate_id}-image.${ext}`;
+  const filePath = `certificates/${cert.certificate_id}/${fileName}`;
+
+  const { error: uploadError } = await sb.storage
+    .from('certificates')
+    .upload(filePath, file, { cacheControl: '3600', upsert: true });
+  if (uploadError) throw uploadError;
+
+  const { data, error } = await sb
+    .from('certificates')
+    .update({
+      certificate_image_path: filePath,
+      certificate_image_type: file.type,
       updated_at: new Date().toISOString(),
     })
     .eq('id', id)
@@ -315,6 +366,23 @@ export async function getCertificateStats(): Promise<CertificateStats> {
 }
 
 export async function getCertificateFileUrl(path: string): Promise<string> {
+  // If path is already an absolute URL, return as-is
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+
+  // If path is absolute (starts with /), serve from site origin (public folder)
+  if (path.startsWith('/')) {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${origin}${path}`;
+  }
+
+  // Otherwise, try Supabase storage
+  const sb = getSupabase();
+  if (!sb) throw new Error('Supabase is not configured.');
+  const { data } = await sb.storage.from('certificates').getPublicUrl(path);
+  return data.publicUrl;
+}
+
+export async function getCertificateImageUrl(path: string): Promise<string> {
   // If path is already an absolute URL, return as-is
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
 

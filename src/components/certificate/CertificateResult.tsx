@@ -5,8 +5,9 @@
 import { useState } from 'react';
 import {
   ShieldCheck, AlertCircle, Clock, Download, Copy, Link, ExternalLink, FileText, CheckCircle2,
+  Image as ImageIcon,
 } from 'lucide-react';
-import { getCertificateFileUrl } from '@/lib/certificates';
+import { getCertificateFileUrl, getCertificateImageUrl } from '@/lib/certificates';
 import type { Certificate } from '@/types';
 
 interface CertificateResultProps {
@@ -41,6 +42,16 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
     } catch {
       // Fallback: try direct path
       window.open(certificate.certificate_file_path, '_blank');
+    }
+  };
+
+  const handleDownloadImage = async () => {
+    if (!certificate.certificate_image_path) return;
+    try {
+      const url = await getCertificateImageUrl(certificate.certificate_image_path);
+      window.open(url, '_blank');
+    } catch {
+      window.open(certificate.certificate_image_path, '_blank');
     }
   };
 
@@ -101,6 +112,15 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
                     className="flex items-center gap-2 rounded-md border border-line bg-surface2/60 px-3 py-2 text-xs font-bold text-ink hover:border-glow/50 hover:text-glow"
                   >
                     <Download size={14} /> Download Certificate
+                  </button>
+                )}
+                {certificate.certificate_image_path && (
+                  <button
+                    type="button"
+                    onClick={handleDownloadImage}
+                    className="flex items-center gap-2 rounded-md border border-line bg-surface2/60 px-3 py-2 text-xs font-bold text-ink hover:border-glow/50 hover:text-glow"
+                  >
+                    <ImageIcon size={14} /> Download Certificate Photo
                   </button>
                 )}
                 <button
@@ -208,24 +228,34 @@ function DetailRow({
 }
 
 function CertificatePreview({ cert }: { cert: Certificate }) {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
 
-  const loadPreview = async () => {
-    if (!cert.certificate_file_path) return;
-    try {
-      const url = await getCertificateFileUrl(cert.certificate_file_path);
-      setPreviewUrl(url);
-    } catch {
-      setPreviewUrl(cert.certificate_file_path);
+  const loadPreviews = async () => {
+    if (cert.certificate_file_path) {
+      try {
+        const url = await getCertificateFileUrl(cert.certificate_file_path);
+        setPdfUrl(url);
+      } catch {
+        setPdfUrl(cert.certificate_file_path);
+      }
+    }
+    if (cert.certificate_image_path) {
+      try {
+        const url = await getCertificateImageUrl(cert.certificate_image_path);
+        setImageUrl(url);
+      } catch {
+        setImageUrl(cert.certificate_image_path);
+      }
     }
   };
 
   // Load once
-  if (previewUrl === null && cert.certificate_file_path) {
-    loadPreview();
+  if ((pdfUrl === null && cert.certificate_file_path) || (imageUrl === null && cert.certificate_image_path)) {
+    loadPreviews();
   }
 
-  if (!cert.certificate_file_path) {
+  if (!cert.certificate_file_path && !cert.certificate_image_path) {
     return (
       <div className="h-64 flex flex-col items-center justify-center rounded-lg border border-dashed border-line bg-surface2/40 text-muted">
         <FileText size={32} className="mb-2 opacity-50" />
@@ -234,38 +264,43 @@ function CertificatePreview({ cert }: { cert: Certificate }) {
     );
   }
 
-  const isPdf = cert.certificate_file_type?.includes('pdf') || previewUrl?.endsWith('.pdf');
-  const isImage = cert.certificate_file_type?.startsWith('image/') || /\.(jpg|jpeg|png|webp)$/i.test(previewUrl || cert.certificate_file_path);
-
-  if (isPdf) {
-    return (
-      <div className="h-[500px] rounded-lg border border-line overflow-hidden flex flex-col">
-        <iframe
-          src={`${previewUrl || cert.certificate_file_path}#view=FitH`}
-          className="w-full h-full"
-          title="Certificate preview"
-        />
-      </div>
-    );
-  }
-
-  if (isImage) {
-    return (
-      <div className="h-[500px] rounded-lg border border-line overflow-hidden bg-surface2 flex items-center justify-center">
-        <img
-          src={previewUrl || cert.certificate_file_path}
-          alt="Certificate preview"
-          className="max-h-full max-w-full object-contain"
-          loading="lazy"
-        />
-      </div>
-    );
-  }
-
   return (
-    <div className="h-64 flex flex-col items-center justify-center rounded-lg border border-line bg-surface2/40 text-muted">
-      <FileText size={32} className="mb-2 opacity-50" />
-      <p className="text-xs">Certificate file preview not supported</p>
+    <div className="space-y-3">
+      {cert.certificate_file_path && (
+        <div className="rounded-lg border border-line overflow-hidden flex flex-col">
+          <div className="px-3 py-2 bg-surface2/50 border-b border-line">
+            <div className="flex items-center gap-2">
+              <FileText size={14} className="text-muted" />
+              <span className="text-xs font-bold text-muted uppercase">Certificate PDF</span>
+            </div>
+          </div>
+          <div className="h-[300px] flex items-center justify-center bg-surface2/30">
+            <iframe
+              src={`${pdfUrl || cert.certificate_file_path}#view=FitH`}
+              className="w-full h-full"
+              title="Certificate preview"
+            />
+          </div>
+        </div>
+      )}
+      {cert.certificate_image_path && (
+        <div className="rounded-lg border border-line overflow-hidden flex flex-col">
+          <div className="px-3 py-2 bg-surface2/50 border-b border-line">
+            <div className="flex items-center gap-2">
+              <ImageIcon size={14} className="text-muted" />
+              <span className="text-xs font-bold text-muted uppercase">Certificate Photo</span>
+            </div>
+          </div>
+          <div className="h-[300px] flex items-center justify-center bg-surface2/30">
+            <img
+              src={imageUrl || cert.certificate_image_path}
+              alt="Certificate photo preview"
+              className="max-h-full max-w-full object-contain"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
