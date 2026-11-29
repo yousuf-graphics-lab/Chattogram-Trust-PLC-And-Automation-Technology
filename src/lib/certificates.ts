@@ -315,6 +315,16 @@ export async function getCertificateStats(): Promise<CertificateStats> {
 }
 
 export async function getCertificateFileUrl(path: string): Promise<string> {
+  // If path is already an absolute URL, return as-is
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+
+  // If path is absolute (starts with /), serve from site origin (public folder)
+  if (path.startsWith('/')) {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${origin}${path}`;
+  }
+
+  // Otherwise, try Supabase storage
   const sb = getSupabase();
   if (!sb) throw new Error('Supabase is not configured.');
   const { data } = await sb.storage.from('certificates').getPublicUrl(path);
