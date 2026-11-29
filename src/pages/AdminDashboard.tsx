@@ -19,8 +19,9 @@ import { SITE, formatDate, formatTaka } from '@/lib/site';
 import { useSeo } from '@/lib/seo';
 import { Logo } from '@/components/illustrations/Logo';
 import { TechIllustration } from '@/components/illustrations/TechIllustration';
+import { AdminCertificateManager } from '@/components/certificate/AdminCertificateManager';
 
-type Tab = 'overview' | 'enrollments' | 'notices' | 'blog' | 'gallery' | 'content' | 'messages';
+type Tab = 'overview' | 'enrollments' | 'notices' | 'blog' | 'gallery' | 'content' | 'messages' | 'certificates';
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -30,6 +31,7 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'gallery', label: 'Gallery', icon: ImageIcon },
   { id: 'content', label: 'Site Content', icon: Settings },
   { id: 'messages', label: 'Messages', icon: Mail },
+  { id: 'certificates', label: 'Certificates', icon: FileText },
 ];
 
 const ILLUSTRATION_KINDS: IllustrationKind[] = [
@@ -150,6 +152,7 @@ export default function AdminDashboard() {
           {tab === 'blog' && <BlogTab posts={posts} setPosts={setPosts} />}
           {tab === 'gallery' && <GalleryTab gallery={gallery} setGallery={setGallery} />}
           {tab === 'content' && <ContentTab content={content} setContent={setContent} />}
+          {tab === 'certificates' && <AdminCertificateManager />}
           {tab === 'messages' && <MessagesTab messages={messages} onChange={refreshMessages} />}
         </main>
       </div>

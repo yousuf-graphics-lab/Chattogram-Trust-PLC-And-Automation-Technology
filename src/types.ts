@@ -181,3 +181,99 @@ export interface ChatMessage {
 }
 
 export type ThemeMode = 'dark' | 'light';
+
+/* ============ Certificate Verification System ============ */
+
+export type CertificateStatus = 'valid' | 'revoked' | 'suspended' | 'pending' | 'expired';
+
+export interface Certificate {
+  id: string;
+  certificate_id: string;
+  student_name: string;
+  student_id?: string;
+  student_email?: string;
+  student_phone?: string;
+  course_name: string;
+  course_code: string;
+  course_category: string;
+  course_duration: string;
+  start_date?: string;
+  completion_date?: string;
+  issue_date: string;
+  grade?: string;
+  trainer_name?: string;
+  institution_name: string;
+  certificate_file_path?: string;
+  certificate_file_type?: string;
+  qr_code_path?: string;
+  verification_url: string;
+  status: CertificateStatus;
+  revocation_reason?: string;
+  revoked_at?: string;
+  created_at: string;
+  updated_at: string;
+  created_by?: string;
+  issued_at?: string;
+}
+
+export interface CertificateCreateInput {
+  student_name: string;
+  student_id?: string;
+  student_email?: string;
+  student_phone?: string;
+  course_name: string;
+  course_code: string;
+  course_category: string;
+  course_duration: string;
+  start_date?: string;
+  completion_date?: string;
+  issue_date: string;
+  grade?: string;
+  trainer_name?: string;
+  certificate_file?: File;
+  status?: CertificateStatus;
+}
+
+export interface CertificateUpdateInput {
+  student_name?: string;
+  student_id?: string;
+  student_email?: string;
+  student_phone?: string;
+  course_name?: string;
+  course_code?: string;
+  course_category?: string;
+  course_duration?: string;
+  start_date?: string;
+  completion_date?: string;
+  issue_date?: string;
+  grade?: string;
+  trainer_name?: string;
+  status?: CertificateStatus;
+  revocation_reason?: string;
+}
+
+export interface CertificateVerificationResult {
+  found: boolean;
+  certificate?: Certificate;
+  error?: string;
+}
+
+export interface CertificateStats {
+  total: number;
+  valid: number;
+  revoked: number;
+  suspended: number;
+  pending: number;
+  expired: number;
+  issuedThisMonth: number;
+}
+
+export const COURSE_CODES: Record<string, string> = {
+  plc: 'PLC',
+  'electrical-installation-maintenance': 'EIM',
+  'industrial-electrical': 'IND',
+  'motor-control': 'MC',
+  solar: 'SOL',
+  hmi: 'HMI',
+  vfd: 'VFD',
+};
