@@ -1,14 +1,18 @@
 /* ============================================================
-   Certificate Verification System — Supabase service layer
+   Certificate Verification System — Service layer
    ============================================================
 
-   Backend: Supabase (PostgreSQL + Storage + RLS)
+   Backend: Supabase (PostgreSQL + Storage + RLS) with local fallback
    Public verification: read-only access to certificate records
    Admin management: full CRUD via authenticated service calls
 
+   When Supabase is not configured (no .env), the service falls back
+   to local certificate data in src/lib/certificate-fallback-data.ts
+   so certificates are always verifiable on the website.
+
    The certificates table and storage bucket must be created
    via the SQL migration at scripts/create-certificate-schema.sql
-   before this service can connect.
+   before Supabase backend can be used.
    ============================================================ */
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
@@ -21,6 +25,12 @@ import type {
   CertificateStatus,
   COURSE_CODES,
 } from '@/types';
+import {
+  getFallbackCertificateById,
+  getFallbackCertificates,
+  getFallbackCertificateStats,
+  searchFallbackCertificates,
+} from '@/lib/certificate-fallback-data';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -75,7 +85,10 @@ export function verificationUrl(certificateId: string): string {
 
 export async function getCertificates(): Promise<Certificate[]> {
   const sb = getSupabase();
-  if (!sb) throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+  if (!sb) {
+    // Fallback to local data when Supabase is not configured
+    return getFallbackCertificates();
+  }
   const { data, error } = await sb
     .from('certificates')
     .select('*')
@@ -86,7 +99,10 @@ export async function getCertificates(): Promise<Certificate[]> {
 
 export async function getCertificateById(id: string): Promise<Certificate | null> {
   const sb = getSupabase();
-  if (!sb) throw new Error('Supabase is not configured.');
+  if (!sb) {
+    // Fallback to local data when Supabase is not configured
+    return getFallbackCertificateById(id);
+  }
   const { data, error } = await sb
     .from('certificates')
     .select('*')
@@ -99,7 +115,12 @@ export async function getCertificateById(id: string): Promise<Certificate | null
 export async function getCertificateByCertificateId(certificateId: string): Promise<CertificateVerificationResult> {
   const sb = getSupabase();
   if (!sb) {
-    return { found: false, error: 'Verification service is not configured.' };
+    // Fallback to local data when Supabase is not configured
+    const cert = getFallbackCertificateById(certificateId);
+    if (cert) {
+      return { found: true, certificate: cert };
+    }
+    return { found: false, error: 'Certificate not found.' };
   }
   const normalized = certificateId.trim().toUpperCase();
   const { data, error } = await sb
@@ -349,7 +370,10 @@ export async function deleteCertificate(id: string): Promise<void> {
 
 export async function getCertificateStats(): Promise<CertificateStats> {
   const sb = getSupabase();
-  if (!sb) throw new Error('Supabase is not configured.');
+  if (!sb) {
+    // Fallback to local data when Supabase is not configured
+    return getFallbackCertificateStats();
+  }
   const { data } = await sb.from('certificates').select('status, created_at');
   const rows = (data ?? []) as Array<{ status: CertificateStatus; created_at: string }>;
   const now = new Date();
@@ -404,7 +428,10 @@ export async function searchCertificates(
   status?: CertificateStatus
 ): Promise<Certificate[]> {
   const sb = getSupabase();
-  if (!sb) throw new Error('Supabase is not configured.');
+  if (!sb) {
+    // Fallback to local data when Supabase is not configured
+    return searchFallbackCertificates(query, status);
+  }
   let q = sb.from('certificates').select('*').order('created_at', { ascending: false });
   if (query) {
     q = q.or(
