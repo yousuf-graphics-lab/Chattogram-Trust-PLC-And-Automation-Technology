@@ -1,11 +1,11 @@
 /* ============================================================
-   Certificate Result — Verification Result Display
+   Certificate Result — Verification Result Display (Premium)
    ============================================================ */
 
 import { useState } from 'react';
 import {
   ShieldCheck, AlertCircle, Clock, Download, Copy, Link, ExternalLink, FileText, CheckCircle2,
-  Image as ImageIcon,
+  Image as ImageIcon, Award, Shield, Link as LinkIcon,
 } from 'lucide-react';
 import { getCertificateFileUrl, getCertificateImageUrl } from '@/lib/certificates';
 import type { Certificate } from '@/types';
@@ -16,7 +16,7 @@ interface CertificateResultProps {
 }
 
 const STATUS_CONFIG: Record<Certificate['status'], { label: string; color: string; icon: React.ElementType }> = {
-  valid: { label: 'Verified — Authentic Certificate', color: 'text-green-600 dark:text-green-400 border-green-500/30 bg-green-500/10', icon: ShieldCheck },
+  valid: { label: 'Verified — Authentic Certificate', color: 'text-electric-600 dark:text-electric-400 border-electric-500/30 bg-electric-500/10', icon: ShieldCheck },
   revoked: { label: 'Certificate Revoked', color: 'text-red-600 dark:text-red-400 border-red-500/30 bg-red-500/10', icon: AlertCircle },
   suspended: { label: 'Certificate Suspended', color: 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10', icon: Clock },
   pending: { label: 'Certificate Pending', color: 'text-blue-600 dark:text-blue-400 border-blue-500/30 bg-blue-500/10', icon: Clock },
@@ -40,7 +40,6 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
       const url = await getCertificateFileUrl(certificate.certificate_file_path);
       window.open(url, '_blank');
     } catch {
-      // Fallback: try direct path
       window.open(certificate.certificate_file_path, '_blank');
     }
   };
@@ -56,36 +55,63 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
   };
 
   return (
-    <section className="certificate-result max-w-4xl mx-auto">
+    <section className="certificate-result max-w-[1200px] mx-auto w-full px-4 sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={onClose}
-        className="absolute top-0 right-0 -mx-4 -my-4 p-2 text-muted hover:text-ink transition-colors"
+        className="absolute top-0 right-0 -mx-4 -my-4 p-3 text-muted hover:text-ink hover:bg-surface2/50 rounded-full transition-all"
         aria-label="Close verification result"
       >
-        <AlertCircle size={20} />
+        <AlertCircle size={22} />
       </button>
 
+      {/* Header: Institute Branding */}
+      <div className="text-center mb-8">
+        <div className="inline-flex items-center gap-3 rounded-full border border-electric-500/30 bg-electric-500/5 px-6 py-2 mb-6 text-[11px] font-bold uppercase tracking-widest text-electric-600 dark:text-electric-400">
+          <ShieldCheck size={14} className="shrink-0" />
+          OFFICIAL VERIFICATION SYSTEM
+        </div>
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-16 h-16 rounded-full border-4 border-electric-500 flex items-center justify-center mx-auto mb-4 shadow-[0_0_20px_rgba(0,102,255,0.3)]">
+            <Award size={32} className="text-electric-500" />
+          </div>
+          <h2 className="text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+            Chattogram Trust PLC
+          </h2>
+          <h3 className="text-xl font-semibold text-electric-600 dark:text-electric-400 tracking-wide">
+            &amp; Automation Technology
+          </h3>
+          <p className="text-xs text-muted uppercase tracking-wider mt-1">
+            Industrial Automation Training Institute • Chattogram, Bangladesh
+          </p>
+        </div>
+      </div>
+
       {/* Status Banner */}
-      <div className={`rounded-lg border px-4 py-3 flex items-center gap-3 mb-6 ${config.color}`}>
-        <config.icon size={20} className="shrink-0" />
+      <div className={`rounded-xl border px-6 py-4 flex items-center gap-4 mb-8 ${config.color}`}>
+        <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: config.color.includes('green') ? 'rgba(34, 197, 94, 0.2)' : config.color.includes('red') ? 'rgba(239, 68, 68, 0.2)' : config.color.includes('amber') ? 'rgba(245, 158, 11, 0.2)' : 'rgba(59, 130, 246, 0.2)' }}>
+          <config.icon size={24} className="shrink-0" />
+        </div>
         <div>
-          <p className="text-sm font-bold">{config.label}</p>
-          <p className="text-xs opacity-80">
-            This certificate has been verified against the official records of{' '}
+          <p className="text-base font-bold">{config.label}</p>
+          <p className="text-sm opacity-80">
+            Verified against the official records of{' '}
             <span className="font-semibold">Chattogram Trust PLC &amp; Automation Technology.</span>
           </p>
         </div>
       </div>
 
       {isValid ? (
-        <div className="grid gap-6 md:grid-cols-2">
-          {/* Certificate Details */}
-          <div className="space-y-5">
-            <div className="rounded-md border border-line bg-surface p-5">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-glow mb-4">Certificate Details</h3>
-              <dl className="space-y-3">
-                                <DetailRow label="Student Name" value={certificate.student_name} />
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+          {/* Left Column: Certificate Details */}
+          <div className="space-y-6">
+            <div className="rounded-xl border border-line bg-surface p-7 shadow-sm">
+              <div className="flex items-center gap-3 mb-5">
+                <FileText size={20} className="text-glow shrink-0" />
+                <h3 className="text-sm font-bold uppercase tracking-widest text-glow">Certificate Details</h3>
+              </div>
+              <dl className="space-y-4">
+                <DetailRow label="Student Name" value={certificate.student_name} />
                 <DetailRow label="Certificate ID" value={certificate.certificate_id} copyable onCopy={() => copyText(certificate.certificate_id)} />
                 <DetailRow label="Course" value={certificate.course_name} />
                 <DetailRow label="Course Code" value={certificate.course_code} />
@@ -102,74 +128,86 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
             </div>
 
             {/* Actions */}
-            <div className="rounded-md border border-line bg-surface p-5">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-glow mb-4">Actions</h3>
-              <div className="grid gap-2">
+            <div className="rounded-xl border border-line bg-surface p-7 shadow-sm">
+              <div className="flex items-center gap-3 mb-5">
+                <LinkIcon size={20} className="text-glow shrink-0" />
+                <h3 className="text-sm font-bold uppercase tracking-widest text-glow">Actions</h3>
+              </div>
+              <div className="space-y-3">
                 {certificate.certificate_file_path && (
                   <button
                     type="button"
                     onClick={handleDownload}
-                    className="flex items-center gap-2 rounded-md border border-line bg-surface2/60 px-3 py-2 text-xs font-bold text-ink hover:border-glow/50 hover:text-glow"
+                    className="w-full flex items-center justify-center gap-3 rounded-xl border border-line bg-surface2/50 px-5 py-4 text-sm font-bold text-ink hover:border-electric-500/50 hover:text-electric-600 hover:bg-electric-500/5 transition-all active:scale-[0.98]"
                   >
-                    <Download size={14} /> Download Certificate
+                    <Download size={16} /> Download Certificate
                   </button>
                 )}
                 {certificate.certificate_image_path && (
                   <button
                     type="button"
                     onClick={handleDownloadImage}
-                    className="flex items-center gap-2 rounded-md border border-line bg-surface2/60 px-3 py-2 text-xs font-bold text-ink hover:border-glow/50 hover:text-glow"
+                    className="w-full flex items-center justify-center gap-3 rounded-xl border border-line bg-surface2/50 px-5 py-4 text-sm font-bold text-ink hover:border-electric-500/50 hover:text-electric-600 hover:bg-electric-500/5 transition-all active:scale-[0.98]"
                   >
-                    <ImageIcon size={14} /> Download Certificate Photo
+                    <ImageIcon size={16} /> Download Certificate Photo
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="flex items-center gap-2 rounded-md border border-line bg-surface2/60 px-3 py-2 text-xs font-bold text-ink hover:border-glow/50 hover:text-glow"
+                  className="w-full flex items-center justify-center gap-3 rounded-xl border border-line bg-surface2/50 px-5 py-4 text-sm font-bold text-ink hover:border-electric-500/50 hover:text-electric-600 hover:bg-electric-500/5 transition-all active:scale-[0.98]"
                 >
-                  <FileText size={14} /> Print Certificate
+                  <FileText size={16} /> Print Certificate
                 </button>
                 <button
                   type="button"
                   onClick={() => copyText(certificate.verification_url)}
-                  className="flex items-center gap-2 rounded-md border border-line bg-surface2/60 px-3 py-2 text-xs font-bold text-ink hover:border-glow/50 hover:text-glow"
+                  className="w-full flex items-center justify-center gap-3 rounded-xl border border-line bg-surface2/50 px-5 py-4 text-sm font-bold text-ink hover:border-electric-500/50 hover:text-electric-600 hover:bg-electric-500/5 transition-all active:scale-[0.98]"
                 >
-                  {copied ? <CheckCircle2 size={14} className="text-green-400" /> : <Link size={14} />}
+                  {copied ? <CheckCircle2 size={16} className="text-green-400" /> : <Link size={16} />}
                   Copy Verification Link
                 </button>
                 <a
                   href={certificate.verification_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded-md border border-line bg-surface2/60 px-3 py-2 text-xs font-bold text-ink hover:border-glow/50 hover:text-glow"
+                  className="w-full flex items-center justify-center gap-3 rounded-xl border border-line bg-surface2/50 px-5 py-4 text-sm font-bold text-ink hover:border-electric-500/50 hover:text-electric-600 hover:bg-electric-500/5 transition-all active:scale-[0.98]"
                 >
-                  <ExternalLink size={14} /> Open Verification Page
+                  <ExternalLink size={16} /> Open Verification Page
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Certificate Preview */}
-          <div className="space-y-5">
-            <div className="rounded-md border border-line bg-surface p-1">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-glow mb-3 px-5">Certificate Preview</h3>
-              <CertificatePreview cert={certificate} />
+          {/* Right Column: Certificate Preview */}
+          <div className="space-y-6">
+            <div className="rounded-xl border border-line bg-surface p-1 shadow-sm relative overflow-hidden">
+              <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5 pointer-events-none" />
+              <h3 className="text-sm font-bold uppercase tracking-widest text-glow mb-4 px-6 py-3 bg-surface2/50 border-b border-line/50 flex items-center gap-2">
+                <Shield size={16} className="text-electric-500" />
+                Certificate Preview
+              </h3>
+              <div className="relative flex flex-col h-[600px]">
+                <CertificatePreview cert={certificate} />
+              </div>
             </div>
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-line bg-surface p-8 text-center">
-          <config.icon size={48} className="mx-auto mb-4 opacity-50" />
-          <h3 className="text-xl font-bold text-ink mb-2">{config.label}</h3>
-          <p className="text-muted max-w-md mx-auto mb-6">
-            This certificate cannot be verified as authentic. {certificate.revocation_reason ? <span className="font-semibold">Reason: {certificate.revocation_reason}</span> : ''}
+        <div className="rounded-2xl border border-line bg-surface p-12 text-center shadow-sm">
+          <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 border border-red-500/30 bg-red-500/5">
+            <config.icon size={32} className="text-red-500" />
+          </div>
+          <h3 className="text-2xl font-bold text-ink mb-2">{config.label}</h3>
+          <p className="text-muted max-w-md mx-auto mb-8">
+            This certificate cannot be verified as authentic.
+            {certificate.revocation_reason ? <span className="font-semibold block mt-2">Reason: {certificate.revocation_reason}</span> : ''}
           </p>
-          <div className="flex justify-center gap-2">
+          <div className="flex justify-center gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="btn-outline px-4 py-2 text-xs"
+              className="btn-outline px-6 py-3 text-sm font-semibold"
             >
               Try Again
             </button>
@@ -194,11 +232,11 @@ function DetailRow({
   statusBadge?: Certificate['status'];
 }) {
   return (
-    <div className="flex items-baseline gap-4 border-b border-line/60 pb-2 last:border-0">
-      <dt className="shrink-0 text-xs font-bold text-muted w-20">{label}</dt>
+    <div className="flex items-baseline gap-4 border-b border-line/60 pb-3 last:border-0">
+      <dt className="shrink-0 text-xs font-bold text-muted w-24">{label}</dt>
       <dd className="flex-1 min-w-0 text-sm text-ink/90 break-words">
         {statusBadge ? (
-          <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+          <span className={`rounded-full border px-3 py-1 text-[11px] font-bold uppercase ${
             statusBadge === 'valid'
               ? 'bg-green-500/15 text-green-600 dark:text-green-400 border-green-500/30'
               : statusBadge === 'revoked' || statusBadge === 'expired'
@@ -208,7 +246,7 @@ function DetailRow({
             {value}
           </span>
         ) : copyable ? (
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-2">
             <span className="truncate">{value}</span>
             <button
               type="button"
@@ -216,7 +254,7 @@ function DetailRow({
               className="text-muted hover:text-glow transition-colors"
               aria-label={`Copy ${label}`}
             >
-              <Copy size={12} />
+              <Copy size={13} />
             </button>
           </span>
         ) : (
@@ -257,9 +295,10 @@ function CertificatePreview({ cert }: { cert: Certificate }) {
 
   if (!cert.certificate_file_path && !cert.certificate_image_path) {
     return (
-      <div className="h-64 flex flex-col items-center justify-center rounded-lg border border-dashed border-line bg-surface2/40 text-muted">
-        <FileText size={32} className="mb-2 opacity-50" />
-        <p className="text-xs">No certificate file available</p>
+      <div className="h-[480px] flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-surface2/40 text-muted">
+        <FileText size={48} className="mb-4 opacity-30" />
+        <p className="text-sm font-medium">No certificate file available</p>
+        <p className="text-xs text-muted/60 mt-1">Upload a certificate PDF or image to view preview</p>
       </div>
     );
   }
@@ -267,14 +306,14 @@ function CertificatePreview({ cert }: { cert: Certificate }) {
   return (
     <div className="space-y-3">
       {cert.certificate_file_path && (
-        <div className="rounded-lg border border-line overflow-hidden flex flex-col">
-          <div className="px-3 py-2 bg-surface2/50 border-b border-line">
+        <div className="rounded-xl border border-line overflow-hidden flex flex-col shadow-sm">
+          <div className="px-4 py-3 bg-surface2/50 border-b border-line/50">
             <div className="flex items-center gap-2">
-              <FileText size={14} className="text-muted" />
-              <span className="text-xs font-bold text-muted uppercase">Certificate PDF</span>
+              <FileText size={16} className="text-muted" />
+              <span className="text-sm font-bold text-muted uppercase">Certificate PDF</span>
             </div>
           </div>
-          <div className="h-[300px] flex items-center justify-center bg-surface2/30">
+          <div className="h-[500px] flex items-center justify-center bg-surface2/20 relative">
             <iframe
               src={`${pdfUrl || cert.certificate_file_path}#view=FitH`}
               className="w-full h-full"
@@ -284,14 +323,14 @@ function CertificatePreview({ cert }: { cert: Certificate }) {
         </div>
       )}
       {cert.certificate_image_path && (
-        <div className="rounded-lg border border-line overflow-hidden flex flex-col">
-          <div className="px-3 py-2 bg-surface2/50 border-b border-line">
+        <div className="rounded-xl border border-line overflow-hidden flex flex-col shadow-sm">
+          <div className="px-4 py-3 bg-surface2/50 border-b border-line/50">
             <div className="flex items-center gap-2">
-              <ImageIcon size={14} className="text-muted" />
-              <span className="text-xs font-bold text-muted uppercase">Certificate Photo</span>
+              <ImageIcon size={16} className="text-muted" />
+              <span className="text-sm font-bold text-muted uppercase">Certificate Photo</span>
             </div>
           </div>
-          <div className="h-[300px] flex items-center justify-center bg-surface2/30">
+          <div className="h-[500px] flex items-center justify-center bg-surface2/20 relative">
             <img
               src={imageUrl || cert.certificate_image_path}
               alt="Certificate photo preview"
