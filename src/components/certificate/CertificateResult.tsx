@@ -1,5 +1,5 @@
 /* ============================================================
-   Certificate Result — Beautiful Dark Theme Preview
+   Certificate Result — Full Preview Redesign
    ============================================================ */
 
 import { useState, useCallback } from 'react';
@@ -56,50 +56,50 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
   };
 
   return (
-    <section className="certificate-result min-h-screen bg-[#0a0a0f] w-full px-2 sm:px-4 lg:px-6 py-4 text-ink">
+    <section className="certificate-result min-h-screen bg-[#0a0a0f] w-full px-2 sm:px-3 lg:px-4 py-2 text-ink">
       {/* Header */}
-      <div className="flex items-center justify-between px-2 mb-6">
-        <div className="flex items-center gap-4">
+      <div className="flex items-center justify-between px-2 mb-3">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="p-3 rounded-xl bg-surface2/80 backdrop-blur-sm border border-line text-muted hover:text-ink hover:border-glow/50 transition-all"
+            className="p-2 rounded-lg bg-surface2/80 backdrop-blur-sm border border-line text-muted hover:text-ink hover:border-glow/50 transition-all"
             aria-label="Back to Home"
           >
-            <Link size={20} />
+            <Link size={18} />
           </button>
           <div className="flex flex-col">
-            <h1 className="text-2xl font-black tracking-tight text-white">Certificate Preview</h1>
-            <p className="text-sm text-muted/70">View and verify certificate details</p>
+            <h1 className="text-xl font-black tracking-tight text-white">Certificate Preview</h1>
+            <p className="text-[10px] text-muted/70">View and verify certificate details</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-green-500/10 border border-green-500/30 backdrop-blur-sm">
-          <ShieldCheck size={14} className="text-green-400 shrink-0" />
-          <span className="text-xs font-bold text-green-400 uppercase tracking-tighter">Trusted & Verified</span>
-          <span className="text-[10px] text-muted/50 ml-1">Authenticity Guaranteed</span>
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-500/10 border border-green-500/30 backdrop-blur-sm">
+          <ShieldCheck size={12} className="text-green-400 shrink-0" />
+          <span className="text-[10px] font-bold text-green-400 uppercase tracking-tighter">Trusted & Verified</span>
+          <span className="text-[9px] text-muted/50 ml-0.5">Authenticity Guaranteed</span>
         </div>
       </div>
 
       {/* Main Preview Container */}
-      <div className="flex flex-col lg:flex-row gap-6 min-h-[calc(100vh-14rem)] max-w-[1600px] mx-auto">
+      <div className="flex flex-col lg:flex-row gap-4 min-h-[calc(100vh-7rem)] max-w-[1700px] mx-auto">
         
         {/* Left Sidebar - Thumbnails */}
-        <div className="hidden lg:block w-24 flex-shrink-0">
-          <div className="mb-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-2">Thumbnails</p>
+        <div className="hidden lg:block w-20 flex-shrink-0 flex flex-col">
+          <div className="mb-2">
+            <p className="text-[9px] font-bold uppercase tracking-widest text-muted/60 mb-1 ml-1">Thumbnails</p>
           </div>
-          <div className="flex flex-col items-center gap-2">
-            <div className="w-full h-24 rounded-xl border border-line bg-surface2/50 relative overflow-hidden shadow-sm cursor-pointer transition-all hover:border-glow/50 ring-2 ring-glow/50">
+          <div className="flex flex-col items-center gap-1.5 flex-1">
+            <div className="w-full h-20 rounded-xl border border-line bg-surface2/50 relative overflow-hidden shadow-sm cursor-pointer transition-all hover:border-glow/50 ring-1 ring-glow/50">
               <img
                 src={certificate.certificate_file_path || ''}
                 alt="Certificate page 1"
                 className="w-full h-full object-cover"
               />
-              <span className="absolute bottom-1 left-1/2 -translate-x-1/2 bg-black/60 text-white text-[10px] px-1.5 rounded px-1">Page 1</span>
+              <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 bg-black/60 text-white text-[9px] px-1 rounded">Page 1</span>
             </div>
-            <div className="w-8 h-8 rounded-lg border border-line bg-surface2/50 flex items-center justify-center text-muted text-[10px] cursor-pointer hover:border-glow/50 transition-all">
-              <FileText size={14} />
+            <div className="w-7 h-7 rounded-lg border border-line bg-surface2/50 flex items-center justify-center text-muted text-[9px] cursor-pointer hover:border-glow/50 transition-all">
+              <FileText size={12} />
             </div>
           </div>
         </div>
@@ -107,46 +107,46 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
         {/* Main Preview Area */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Preview Toolbar */}
-          <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-surface2/80 backdrop-blur-md border border-line shadow-[0_4px_20px_rgba(0,0,0,0.3)] mb-4">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 rounded-lg border border-line bg-surface text-sm font-medium text-muted px-3 py-2 hover:border-glow/50 hover:text-ink transition-all">
-                <List size={14} className="text-xs" />
-                <span className="text-xs font-medium uppercase tracking-tighter">Pages</span>
+          <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-surface2/80 backdrop-blur-md border border-line shadow-[0_4px_20px_rgba(0,0,0,0.3)] mb-4">
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 rounded-lg border border-line bg-surface text-sm font-medium text-muted px-2.5 py-1.5 hover:border-glow/50 hover:text-ink transition-all">
+                <List size={12} className="text-xs" />
+                <span className="text-[10px] font-medium uppercase tracking-tighter">Pages</span>
               </div>
               <button
                 type="button"
-                className="flex items-center gap-2 rounded-lg border border-line bg-surface text-sm font-medium text-muted px-3 py-2 hover:border-glow/50 hover:text-ink transition-all"
+                className="flex items-center gap-1.5 rounded-lg border border-line bg-surface text-sm font-medium text-muted px-2.5 py-1.5 hover:border-glow/50 hover:text-ink transition-all"
                 title="Fit to Screen"
               >
-                <Maximize size={14} className="text-xs" />
-                <span className="text-xs font-medium uppercase tracking-tighter">Fit to Screen</span>
+                <Maximize size={12} className="text-[10px]" />
+                <span className="text-[10px] font-medium uppercase tracking-tighter">Fit to Screen</span>
               </button>
               <button
                 type="button"
                 onClick={resetZoom}
-                className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
+                className="w-8 h-8 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
                 title="Refresh"
               >
-                <RotateCcw size={16} />
+                <RotateCcw size={14} />
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={zoomOut}
-                className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
+                className="w-8 h-8 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
                 title="Zoom Out"
               >
                 −
               </button>
-              <div className="flex items-center gap-2 px-3 py-1 rounded-lg border border-line bg-surface/50 text-sm font-medium text-muted">
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg border border-line bg-surface/50 text-sm font-medium text-muted">
                 <span>{zoom}%</span>
               </div>
               <button
                 type="button"
                 onClick={zoomIn}
-                className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
+                className="w-8 h-8 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
                 title="Zoom In"
               >
                 +
@@ -154,42 +154,42 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
               <button
                 type="button"
                 onClick={rotateLeft}
-                className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
+                className="w-8 h-8 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
                 title="Undo"
               >
-                <Undo size={16} />
+                <Undo size={14} />
               </button>
               <button
                 type="button"
                 onClick={rotateRight}
-                className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
+                className="w-8 h-8 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
                 title="Redo"
               >
-                <Redo size={16} />
+                <Redo size={14} />
               </button>
             </div>
 
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl border border-line bg-surface text-sm font-medium text-muted">
+            <div className="flex items-center gap-1 px-3 py-1 rounded-xl border border-line bg-surface text-sm font-medium text-muted">
               <span>1</span> <span className="text-muted/50">/</span> <span>1</span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="flex items-center gap-2 rounded-lg border border-line bg-surface text-sm font-medium text-muted px-3 py-2 hover:border-glow/50 hover:text-ink transition-all"
+                className="flex items-center gap-1.5 rounded-lg border border-line bg-surface text-sm font-medium text-muted px-2.5 py-1.5 hover:border-glow/50 hover:text-ink transition-all"
                 title="Share / Copy Link"
               >
-                <Copy size={16} />
-                <span className="text-xs font-medium uppercase tracking-tighter">{copied ? 'Copied!' : 'Share / Copy Link'}</span>
+                <Copy size={14} />
+                <span className="text-[10px] font-medium uppercase tracking-tighter">{copied ? 'Copied!' : 'Share / Copy Link'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleDownload}
-                className="flex items-center gap-3 px-6 py-3 rounded-xl bg-blue-600 text-white font-bold shadow-[0_0_20px_rgba(59,130,246,0.4)] hover:bg-blue-500 transition-all active:scale-[0.97]"
+                className="flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 text-white font-bold shadow-[0_0_20px_rgba(59,130,246,0.4)] hover:bg-blue-500 transition-all active:scale-[0.97]"
               >
-                <Download size={18} />
-                <span className="text-xs font-medium uppercase tracking-tighter">Download PDF</span>
+                <Download size={16} />
+                <span className="text-[10px] font-medium uppercase tracking-tighter">Download PDF</span>
               </button>
             </div>
           </div>
@@ -211,32 +211,32 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
           </div>
 
           {/* Bottom Info Bar */}
-          <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-surface2/80 backdrop-blur-md border border-line shadow-[0_4px_20px_rgba(0,0,0,0.3)] mt-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center">
-                <ShieldCheck size={14} className="text-green-400" />
+          <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-surface2/80 backdrop-blur-md border border-line shadow-[0_4px_20px_rgba(0,0,0,0.3)] mt-4">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center">
+                <ShieldCheck size={12} className="text-green-400" />
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-tighter text-muted">Certificate ID</p>
-                <p className="text-sm font-bold text-ink">{certificate.certificate_id}</p>
+                <p className="text-[9px] font-bold uppercase tracking-tighter text-muted">Certificate ID</p>
+                <p className="text-xs font-bold text-ink">{certificate.certificate_id}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center">
-                <Shield size={14} className="text-blue-400" />
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center">
+                <Shield size={12} className="text-blue-400" />
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-tighter text-muted">Issued by</p>
-                <p className="text-sm font-bold text-ink max-w-[200px] truncate">{certificate.institution_name}</p>
+                <p className="text-[9px] font-bold uppercase tracking-tighter text-muted">Issued by</p>
+                <p className="text-xs font-bold text-ink max-w-[200px] truncate">{certificate.institution_name}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center">
-                <ShieldCheck size={14} className="text-green-400" />
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center">
+                <ShieldCheck size={12} className="text-green-400" />
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-tighter text-muted">Status</p>
-                <p className="text-xs font-bold text-green-400 uppercase tracking-tighter">{config.label}</p>
+                <p className="text-[9px] font-bold uppercase tracking-tighter text-muted">Status</p>
+                <p className="text-[10px] font-bold text-green-400 uppercase tracking-tighter">{config.label}</p>
               </div>
             </div>
           </div>
