@@ -56,7 +56,7 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
   };
 
   return (
-    <section className="certificate-result min-h-screen bg-[#0a0a0f] w-full px-4 sm:px-6 lg:px-8 py-8 text-ink">
+    <section className="certificate-result min-h-screen bg-[#0a0a0f] w-full px-2 sm:px-4 lg:px-6 py-4 text-ink">
       {/* Header */}
       <div className="flex items-center justify-between px-2 mb-6">
         <div className="flex items-center gap-4">
@@ -82,7 +82,7 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
       </div>
 
       {/* Main Preview Container */}
-      <div className="flex flex-col lg:flex-row gap-8 min-h-[70vh] max-w-[1400px] mx-auto">
+      <div className="flex flex-col lg:flex-row gap-6 min-h-[calc(100vh-14rem)] max-w-[1600px] mx-auto">
         
         {/* Left Sidebar - Thumbnails */}
         <div className="hidden lg:block w-24 flex-shrink-0">
@@ -105,9 +105,9 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
         </div>
 
         {/* Main Preview Area */}
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-w-0">
           {/* Preview Toolbar */}
-          <div className="flex items-center justify-between px-6 py-4 rounded-2xl bg-surface2/80 backdrop-blur-md border border-line shadow-[0_4px_20px_rgba(0,0,0,0.3)] mb-6">
+          <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-surface2/80 backdrop-blur-md border border-line shadow-[0_4px_20px_rgba(0,0,0,0.3)] mb-4">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 rounded-lg border border-line bg-surface text-sm font-medium text-muted px-3 py-2 hover:border-glow/50 hover:text-ink transition-all">
                 <List size={14} className="text-xs" />
@@ -194,9 +194,9 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
             </div>
           </div>
 
-          {/* Certificate Preview - Full Width */}
-          <div className="flex-1 flex flex-col relative overflow-hidden bg-black rounded-2xl border border-line shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
-            <div className="flex-1 w-full relative bg-black flex items-center justify-center overflow-hidden p-4">
+          {/* Certificate Preview - Full Size */}
+          <div className="flex-1 flex flex-col relative overflow-hidden bg-black rounded-2xl border border-line shadow-[0_8px_40px_rgba(0,0,0,0.5)] min-w-0">
+            <div className="flex-1 w-full relative bg-black flex items-center justify-center overflow-hidden p-2">
               <div
                 className="relative flex items-center justify-center"
                 style={{
@@ -211,7 +211,7 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
           </div>
 
           {/* Bottom Info Bar */}
-          <div className="flex items-center justify-between px-6 py-4 rounded-2xl bg-surface2/80 backdrop-blur-md border border-line shadow-[0_4px_20px_rgba(0,0,0,0.3)] mt-6">
+          <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-surface2/80 backdrop-blur-md border border-line shadow-[0_4px_20px_rgba(0,0,0,0.3)] mt-4">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center">
                 <ShieldCheck size={14} className="text-green-400" />
@@ -274,7 +274,7 @@ function CertificatePreview({ cert }: { cert: Certificate }) {
   }
 
   return (
-    <div className="w-full h-full relative overflow-hidden bg-white rounded-xl border border-line shadow-2xl">
+    <div className="w-full h-full relative overflow-hidden bg-white rounded-lg border border-line shadow-xl">
       <iframe
         src={`${pdfUrl || cert.certificate_file_path}#view=FitH`}
         className="w-full h-full"
