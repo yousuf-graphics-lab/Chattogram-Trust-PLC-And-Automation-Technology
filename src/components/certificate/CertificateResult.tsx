@@ -236,39 +236,12 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
 }
 
 function CertificatePreview({ cert }: { cert: Certificate }) {
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
-
-  const loadPreview = async () => {
-    if (cert.certificate_file_path) {
-      try {
-        const url = await getCertificateFileUrl(cert.certificate_file_path);
-        setPdfUrl(url);
-      } catch {
-        setPdfUrl(cert.certificate_file_path);
-      }
-    }
-  };
-
-  if (pdfUrl === null && cert.certificate_file_path) {
-    loadPreview();
-  }
-
-  if (!cert.certificate_file_path) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-surface2/30 text-muted">
-        <FileText size={56} className="mb-6 opacity-20" />
-        <p className="text-sm font-medium">No certificate file available</p>
-      </div>
-    );
-  }
-
   return (
     <div className="w-full h-full overflow-hidden bg-black">
-      <iframe
-        src={`${pdfUrl || cert.certificate_file_path}#view=FitH`}
-        className="w-full h-full"
-        title="Certificate preview"
-        allowFullScreen
+      <img
+        src={cert.certificate_file_path || '/certificates/roni-munshi-certificate.jpg'}
+        alt="Certificate"
+        className="w-full h-full object-contain"
       />
     </div>
   );
