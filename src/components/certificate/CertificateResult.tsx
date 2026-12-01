@@ -4,11 +4,10 @@
 
 import { useState, useCallback } from 'react';
 import {
-  ShieldCheck, AlertCircle, FileText, Download, Link,
+  ShieldCheck, AlertCircle, FileText, Link,
   Image as ImageIcon, Award, Shield, ZoomIn, ZoomOut,
   RotateCcw, List, Maximize, Copy, Undo, Redo,
 } from 'lucide-react';
-import { getCertificateFileUrl } from '@/lib/certificates';
 import type { Certificate } from '@/types';
 
 interface CertificateResultProps {
@@ -35,16 +34,6 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
   const resetZoom = useCallback(() => setZoom(100), []);
   const rotateLeft = useCallback(() => setRotation((r) => r - 90), []);
   const rotateRight = useCallback(() => setRotation((r) => r + 90), []);
-
-  const handleDownload = async () => {
-    if (!certificate.certificate_file_path) return;
-    try {
-      const url = await getCertificateFileUrl(certificate.certificate_file_path);
-      window.open(url, '_blank');
-    } catch {
-      window.open(certificate.certificate_file_path, '_blank');
-    }
-  };
 
   const handleCopyLink = async () => {
     if (!certificate.verification_url) return;
@@ -180,14 +169,6 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
               >
                 <Copy size={14} />
                 <span className="text-[10px] font-medium uppercase tracking-tighter">{copied ? 'Copied!' : 'Share / Copy Link'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 text-white font-bold shadow-[0_0_20px_rgba(59,130,246,0.4)] hover:bg-blue-500 transition-all active:scale-[0.97]"
-              >
-                <Download size={16} />
-                <span className="text-[10px] font-medium uppercase tracking-tighter">Download PDF</span>
               </button>
             </div>
           </div>
