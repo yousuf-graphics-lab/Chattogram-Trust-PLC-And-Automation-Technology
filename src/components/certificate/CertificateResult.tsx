@@ -195,7 +195,7 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
           </div>
 
           {/* Certificate Preview - Full Screen */}
-          <div className="flex-1 relative overflow-hidden bg-black min-w-0">
+          <div className="flex-1 min-w-0">
             <CertificatePreview cert={certificate} />
           </div>
 
@@ -237,12 +237,10 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
 
 function CertificatePreview({ cert }: { cert: Certificate }) {
   return (
-    <div className="w-full h-full overflow-hidden bg-black">
-      <img
-        src={cert.certificate_file_path || '/certificates/roni-munshi-certificate.jpg'}
-        alt="Certificate"
-        className="w-full h-full object-contain"
-      />
-    </div>
+    <img
+      src={cert.certificate_file_path || '/certificates/roni-munshi-certificate.jpg'}
+      alt="Certificate"
+      className="w-full h-full object-cover"
+    />
   );
 }
