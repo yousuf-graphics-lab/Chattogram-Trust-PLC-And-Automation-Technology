@@ -6,7 +6,8 @@ import { useState, useCallback } from 'react';
 import {
   ShieldCheck, AlertCircle, FileText, Download, Link,
   Image as ImageIcon, Award, Shield, ZoomIn, ZoomOut,
-  RotateCcw, List, Maximize, Copy, ExternalLink,
+  RotateCcw, List, Maximize, Copy, ExternalLink, RotateCw,
+  Undo, Redo,
 } from 'lucide-react';
 import { getCertificateFileUrl } from '@/lib/certificates';
 import type { Certificate } from '@/types';
@@ -120,17 +121,17 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
                 <Maximize size={14} className="text-xs" />
                 <span className="text-xs font-medium uppercase tracking-tighter">Fit to Screen</span>
               </button>
-            </div>
-
-            <div className="flex items-center gap-6">
               <button
                 type="button"
-                onClick={rotateLeft}
+                onClick={resetZoom}
                 className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
-                title="Rotate Left"
+                title="Refresh"
               >
-                <RotateCcw size={16} className="-rotate-90" />
+                <RotateCcw size={16} />
               </button>
+            </div>
+
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={zoomOut}
@@ -152,11 +153,19 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
               </button>
               <button
                 type="button"
+                onClick={rotateLeft}
+                className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
+                title="Undo"
+              >
+                <Undo size={16} />
+              </button>
+              <button
+                type="button"
                 onClick={rotateRight}
                 className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
-                title="Rotate Right"
+                title="Redo"
               >
-                <RotateCcw size={16} />
+                <Redo size={16} />
               </button>
             </div>
 
