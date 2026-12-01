@@ -194,20 +194,9 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
             </div>
           </div>
 
-          {/* Certificate Preview - Full Size */}
-          <div className="flex-1 flex flex-col relative overflow-hidden bg-black rounded-2xl border border-line shadow-[0_8px_40px_rgba(0,0,0,0.5)] min-w-0">
-            <div className="flex-1 w-full relative bg-black flex items-center justify-center overflow-hidden p-2">
-              <div
-                className="relative flex items-center justify-center"
-                style={{
-                  transform: `scale(${zoom / 100}) rotate(${rotation}deg)`,
-                  transformOrigin: 'center center',
-                  transition: 'transform 0.2s ease-out',
-                }}
-              >
-                <CertificatePreview cert={certificate} />
-              </div>
-            </div>
+          {/* Certificate Preview - Full Screen */}
+          <div className="flex-1 relative overflow-hidden bg-black min-w-0">
+            <CertificatePreview cert={certificate} />
           </div>
 
           {/* Bottom Info Bar */}
@@ -274,7 +263,7 @@ function CertificatePreview({ cert }: { cert: Certificate }) {
   }
 
   return (
-    <div className="w-full h-full relative overflow-hidden bg-white rounded-lg border border-line shadow-xl">
+    <div className="w-full h-full overflow-hidden bg-black">
       <iframe
         src={`${pdfUrl || cert.certificate_file_path}#view=FitH`}
         className="w-full h-full"
