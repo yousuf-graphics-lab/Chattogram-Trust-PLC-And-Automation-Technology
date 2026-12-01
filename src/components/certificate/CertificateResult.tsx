@@ -1,13 +1,12 @@
 /* ============================================================
-   Certificate Result — Full Preview Redesign
+   Certificate Result — Clean Certificate Only
    ============================================================ */
 
 import { useState, useCallback } from 'react';
 import {
   ShieldCheck, AlertCircle, FileText, Download, Link,
   Image as ImageIcon, Award, Shield, ZoomIn, ZoomOut,
-  RotateCcw, List, Maximize, Copy, ExternalLink, RotateCw,
-  Undo, Redo,
+  RotateCcw, List, Maximize, Copy, Undo, Redo,
 } from 'lucide-react';
 import { getCertificateFileUrl } from '@/lib/certificates';
 import type { Certificate } from '@/types';
@@ -30,7 +29,6 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
   const [zoom, setZoom] = useState(100);
   const [rotation, setRotation] = useState(0);
   const config = STATUS_CONFIG[certificate.status];
-  const isValid = certificate.status === 'valid';
 
   const zoomIn = useCallback(() => setZoom((z) => Math.min(z + 25, 300)), []);
   const zoomOut = useCallback(() => setZoom((z) => Math.max(z - 25, 25)), []);
@@ -194,9 +192,13 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
             </div>
           </div>
 
-          {/* Certificate Preview - Full Screen */}
-          <div className="flex-1 min-w-0">
-            <CertificatePreview cert={certificate} />
+          {/* Certificate Preview - Only Certificate Image, No Box */}
+          <div className="flex-1 relative min-w-0">
+            <img
+              src={certificate.certificate_file_path || '/certificates/roni-munshi-certificate.jpg'}
+              alt="Certificate"
+              className="w-full h-full object-cover"
+            />
           </div>
 
           {/* Bottom Info Bar */}
@@ -232,15 +234,5 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
         </div>
       </div>
     </section>
-  );
-}
-
-function CertificatePreview({ cert }: { cert: Certificate }) {
-  return (
-    <img
-      src={cert.certificate_file_path || '/certificates/roni-munshi-certificate.jpg'}
-      alt="Certificate"
-      className="w-full h-full object-cover"
-    />
   );
 }
