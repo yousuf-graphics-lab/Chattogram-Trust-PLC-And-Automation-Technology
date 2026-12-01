@@ -90,7 +90,7 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
           <div className="flex flex-col items-center gap-1.5 flex-1">
             <div className="w-full h-20 rounded-xl border border-line bg-surface2/50 relative overflow-hidden shadow-sm cursor-pointer transition-all hover:border-glow/50 ring-1 ring-glow/50">
               <img
-                src={certificate.certificate_file_path || ''}
+                src={certificate.certificate_file_path?.replace('.pdf', '.jpg') || '/certificates/roni-munshi-certificate.jpg'}
                 alt="Certificate page 1"
                 className="w-full h-full object-cover"
               />
@@ -195,7 +195,7 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
           {/* Certificate Preview - Only Certificate Image, No Box */}
           <div className="flex-1 relative min-w-0">
             <img
-              src={certificate.certificate_file_path || '/certificates/roni-munshi-certificate.jpg'}
+              src={certificate.certificate_file_path?.replace('.pdf', '.jpg') || '/certificates/roni-munshi-certificate.jpg'}
               alt="Certificate"
               className="w-full h-full object-cover"
             />
