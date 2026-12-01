@@ -4,9 +4,9 @@
 
 import { useState, useCallback } from 'react';
 import {
-  ShieldCheck, AlertCircle, FileText, Download, Copy,
+  ShieldCheck, AlertCircle, FileText, Download, Link,
   Image as ImageIcon, Award, Shield, ZoomIn, ZoomOut,
-  RotateCcw, Link as LinkIcon,
+  RotateCcw, List, Maximize, Copy, ExternalLink,
 } from 'lucide-react';
 import { getCertificateFileUrl } from '@/lib/certificates';
 import type { Certificate } from '@/types';
@@ -17,7 +17,7 @@ interface CertificateResultProps {
 }
 
 const STATUS_CONFIG: Record<Certificate['status'], { label: string; color: string; icon: React.ElementType }> = {
-  valid: { label: 'Verified Certificate', color: 'text-green-400 border-green-500/30 bg-green-500/10', icon: ShieldCheck },
+  valid: { label: 'Authentic & Active', color: 'text-green-400 border-green-500/30 bg-green-500/10', icon: ShieldCheck },
   revoked: { label: 'Certificate Revoked', color: 'text-red-400 border-red-500/30 bg-red-500/10', icon: AlertCircle },
   suspended: { label: 'Certificate Suspended', color: 'text-amber-400 border-amber-500/30 bg-amber-500/10', icon: AlertCircle },
   pending: { label: 'Certificate Pending', color: 'text-blue-400 border-blue-500/30 bg-blue-500/10', icon: AlertCircle },
@@ -47,14 +47,17 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
     }
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handleCopyLink = async () => {
+    if (!certificate.verification_url) return;
+    await navigator.clipboard.writeText(certificate.verification_url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
     <section className="certificate-result min-h-screen bg-[#0a0a0f] w-full px-4 sm:px-6 lg:px-8 py-8 text-ink">
-      {/* Top Bar */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-8 px-2">
+      {/* Header */}
+      <div className="flex items-center justify-between px-2 mb-6">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -62,10 +65,10 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
             className="p-3 rounded-xl bg-surface2/80 backdrop-blur-sm border border-line text-muted hover:text-ink hover:border-glow/50 transition-all"
             aria-label="Back to Home"
           >
-            <LinkIcon size={20} />
+            <Link size={20} />
           </button>
           <div className="flex flex-col">
-            <h1 className="text-3xl font-black tracking-tight text-white">Certificate Preview</h1>
+            <h1 className="text-2xl font-black tracking-tight text-white">Certificate Preview</h1>
             <p className="text-sm text-muted/70">View and verify certificate details</p>
           </div>
         </div>
@@ -82,20 +85,20 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
         
         {/* Left Sidebar - Thumbnails */}
         <div className="hidden lg:block w-24 flex-shrink-0">
+          <div className="mb-4">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-2">Thumbnails</p>
+          </div>
           <div className="flex flex-col items-center gap-2">
-            <div className="w-full h-24 rounded-xl border border-line bg-surface2/50 relative overflow-hidden shadow-sm cursor-pointer transition-all hover:border-glow/50">
+            <div className="w-full h-24 rounded-xl border border-line bg-surface2/50 relative overflow-hidden shadow-sm cursor-pointer transition-all hover:border-glow/50 ring-2 ring-glow/50">
               <img
                 src={certificate.certificate_file_path || ''}
-                alt="Certificate preview"
+                alt="Certificate page 1"
                 className="w-full h-full object-cover"
               />
-              <span className="absolute bottom-1 left-1/2 -translate-x-1/2 bg-black/60 text-white text-[10px] px-1.5 rounded px-1">1</span>
+              <span className="absolute bottom-1 left-1/2 -translate-x-1/2 bg-black/60 text-white text-[10px] px-1.5 rounded px-1">Page 1</span>
             </div>
             <div className="w-8 h-8 rounded-lg border border-line bg-surface2/50 flex items-center justify-center text-muted text-[10px] cursor-pointer hover:border-glow/50 transition-all">
               <FileText size={14} />
-            </div>
-            <div className="w-8 h-8 rounded-lg border border-line bg-surface2/50 flex items-center justify-center text-muted text-[10px] cursor-pointer hover:border-glow/50 transition-all">
-              <Shield size={14} />
             </div>
           </div>
         </div>
@@ -105,17 +108,29 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
           {/* Preview Toolbar */}
           <div className="flex items-center justify-between px-6 py-4 rounded-2xl bg-surface2/80 backdrop-blur-md border border-line shadow-[0_4px_20px_rgba(0,0,0,0.3)] mb-6">
             <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 rounded-lg border border-line bg-surface text-sm font-medium text-muted px-3 py-2 hover:border-glow/50 hover:text-ink transition-all">
+                <List size={14} className="text-xs" />
+                <span className="text-xs font-medium uppercase tracking-tighter">Pages</span>
+              </div>
               <button
                 type="button"
                 className="flex items-center gap-2 rounded-lg border border-line bg-surface text-sm font-medium text-muted px-3 py-2 hover:border-glow/50 hover:text-ink transition-all"
                 title="Fit to Screen"
               >
-                <span className="text-[10px]">☐</span>
+                <Maximize size={14} className="text-xs" />
                 <span className="text-xs font-medium uppercase tracking-tighter">Fit to Screen</span>
               </button>
             </div>
 
             <div className="flex items-center gap-6">
+              <button
+                type="button"
+                onClick={rotateLeft}
+                className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
+                title="Rotate Left"
+              >
+                <RotateCcw size={16} className="-rotate-90" />
+              </button>
               <button
                 type="button"
                 onClick={zoomOut}
@@ -135,22 +150,13 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
               >
                 +
               </button>
-              <div className="w-1"></div>
-              <button
-                type="button"
-                onClick={rotateLeft}
-                className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
-                title="Rotate Left"
-              >
-                <RotateCcw size={16} />
-              </button>
               <button
                 type="button"
                 onClick={rotateRight}
                 className="w-10 h-10 rounded-xl border border-line bg-surface flex items-center justify-center text-sm font-bold text-muted hover:border-glow/50 hover:text-ink transition-all"
                 title="Rotate Right"
               >
-                <span className="transform rotate-180"><RotateCcw size={16} /></span>
+                <RotateCcw size={16} />
               </button>
             </div>
 
@@ -158,13 +164,25 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
               <span>1</span> <span className="text-muted/50">/</span> <span>1</span>
             </div>
 
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="flex items-center gap-3 px-6 py-3 rounded-xl bg-gradient-to-r from-electric-600 to-electric-900 text-white font-bold shadow-[0_0_20px_rgba(0,102,255,0.4)] hover:from-electric-500 hover:to-electric-800 transition-all active:scale-[0.97]"
-            >
-              <Download size={18} /> Download
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="flex items-center gap-2 rounded-lg border border-line bg-surface text-sm font-medium text-muted px-3 py-2 hover:border-glow/50 hover:text-ink transition-all"
+                title="Share / Copy Link"
+              >
+                <Copy size={16} />
+                <span className="text-xs font-medium uppercase tracking-tighter">{copied ? 'Copied!' : 'Share / Copy Link'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="flex items-center gap-3 px-6 py-3 rounded-xl bg-blue-600 text-white font-bold shadow-[0_0_20px_rgba(59,130,246,0.4)] hover:bg-blue-500 transition-all active:scale-[0.97]"
+              >
+                <Download size={18} />
+                <span className="text-xs font-medium uppercase tracking-tighter">Download PDF</span>
+              </button>
+            </div>
           </div>
 
           {/* Certificate Preview - Full Width */}
@@ -190,12 +208,27 @@ export function CertificateResult({ certificate, onClose }: CertificateResultPro
                 <ShieldCheck size={14} className="text-green-400" />
               </div>
               <div>
-                <p className="text-xs font-bold text-green-400 uppercase tracking-tighter">Verified Certificate</p>
-                <p className="text-[10px] text-muted/60">Authenticity Guaranteed</p>
+                <p className="text-[10px] font-bold uppercase tracking-tighter text-muted">Certificate ID</p>
+                <p className="text-sm font-bold text-ink">{certificate.certificate_id}</p>
               </div>
             </div>
-            <div className="text-[10px] text-muted/50 uppercase tracking-tighter">
-              Chattogram Trust PLC & Automation Technology
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center">
+                <Shield size={14} className="text-blue-400" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-tighter text-muted">Issued by</p>
+                <p className="text-sm font-bold text-ink max-w-[200px] truncate">{certificate.institution_name}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl bg-green-500/10 border border-green-500/30 flex items-center justify-center">
+                <ShieldCheck size={14} className="text-green-400" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-tighter text-muted">Status</p>
+                <p className="text-xs font-bold text-green-400 uppercase tracking-tighter">{config.label}</p>
+              </div>
             </div>
           </div>
         </div>
